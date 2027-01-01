@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2027-01-01T11:51:40.005Z",
-  "attemptedAt": "2027-01-01T11:51:40.005Z",
-  "lastSuccessfulAt": "2027-01-01T11:51:40.005Z",
+  "generatedAt": "2027-01-01T12:21:44.970Z",
+  "attemptedAt": "2027-01-01T12:21:44.970Z",
+  "lastSuccessfulAt": "2027-01-01T12:21:44.970Z",
   "collectionStatus": "ok",
   "successfulChannelCount": 3,
   "activeChannelCount": 3,
   "windowKind": "research-14d",
-  "since": "2026-12-18T11:51:35.257Z",
-  "until": "2027-01-01T11:51:35.257Z",
+  "since": "2026-12-18T12:21:38.717Z",
+  "until": "2027-01-01T12:21:38.717Z",
   "current24hWindow": {
     "start": "2026-12-30T23:00:00.000Z",
     "end": "2026-12-31T23:00:00.000Z",
@@ -82,42 +82,42 @@
   "channels": [
     {
       "channel": "insidertracking",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 843,
-      "freshCount": 20,
-      "eligibleTextCount": 817,
+      "count": 839,
+      "freshCount": 40,
+      "eligibleTextCount": 813,
       "selectedCount": 120,
       "error": null,
       "failingSince": null,
-      "lastPostId": 72902
+      "lastPostId": 72903
     },
     {
       "channel": "bornlupin",
       "pages": 1,
       "reachedOlder": false,
       "reachedKnown": true,
-      "count": 146,
+      "count": 143,
       "freshCount": 19,
-      "eligibleTextCount": 146,
-      "selectedCount": 101,
+      "eligibleTextCount": 143,
+      "selectedCount": 100,
       "error": null,
       "failingSince": null,
       "lastPostId": 21823
     },
     {
       "channel": "HANAchina",
-      "pages": 1,
+      "pages": 2,
       "reachedOlder": false,
       "reachedKnown": true,
       "count": 659,
-      "freshCount": 18,
+      "freshCount": 34,
       "eligibleTextCount": 658,
       "selectedCount": 128,
       "error": null,
       "failingSince": null,
-      "lastPostId": 74952
+      "lastPostId": 74954
     },
     {
       "channel": "aetherjapanresearch",
@@ -137,58 +137,59 @@
       "lastPostId": 26057
     }
   ],
-  "count": 1648,
-  "retainedItemCount": 380,
+  "count": 1641,
+  "retainedItemCount": 405,
   "observedLineageArtifact": "public-data/telegram-observed.json",
   "coverage": {
     "lineageStatus": "complete",
     "legacyReportedCount": null,
     "lineageCompleteAfter": null,
-    "observedCount": 1648,
-    "eligibleTextCount": 1621,
+    "observedCount": 1641,
+    "eligibleTextCount": 1614,
     "mediaOnlyCount": 27,
     "mediaAttachedCount": 644,
-    "photoPostCount": 533,
+    "photoPostCount": 532,
     "documentPostCount": 3,
     "imageOnlyCount": 3,
-    "highSignalCount": 340,
-    "broadSignalCount": 666,
-    "selectedRawCount": 349,
-    "selectedEligibleCount": 349,
-    "selectedRawCoveragePct": 21.5,
+    "highSignalCount": 335,
+    "broadSignalCount": 661,
+    "selectedRawCount": 348,
+    "selectedEligibleCount": 348,
+    "selectedRawCoveragePct": 21.6,
     "selectedOfObservedPct": 21.2,
     "semantics": "observedItems is lightweight whole-window lineage; topItems/broadItems are capped summary payloads (full source text is not redistributed — P715). selectedRawCoveragePct is selectedEligibleCount over eligibleTextCount; selectedOfObservedPct is selectedRawCount over observedCount. mediaAttachedCount/photoPostCount/documentPostCount/imageOnlyCount count posts with attachments whose image or file body is not read (v59.56)."
   },
   "topicCounts": {
-    "macro": 260,
-    "credit": 52,
-    "market-note": 686,
-    "media-only": 26,
     "geo": 226,
-    "ai-policy": 208,
-    "semi": 435,
-    "power": 198,
-    "earnings": 123,
+    "market-note": 684,
+    "semi": 432,
+    "macro": 258,
+    "credit": 52,
+    "media-only": 26,
+    "ai-policy": 205,
+    "power": 193,
+    "earnings": 122,
     "equity": 66,
     "kr-market": 52,
     "flows": 30,
-    "healthcare": 69,
+    "healthcare": 66,
     "japan": 59,
     "optical": 9,
     "insider": 1
   },
   "tickerCounts": {
+    "NVDA": 152,
+    "AMD": 22,
+    "INTC": 3,
     "CRWV": 3,
-    "NVDA": 154,
-    "GOOG": 62,
-    "TSLA": 34,
+    "GOOG": 61,
+    "TSLA": 33,
     "000660.KS": 36,
-    "MU": 43,
+    "MU": 42,
     "RBRK": 3,
     "MSFT": 21,
-    "AMD": 21,
     "BE": 3,
-    "AMZN": 33,
+    "AMZN": 32,
     "005930.KS": 42,
     "009150.KS": 5,
     "DB": 3,
@@ -235,7 +236,6 @@
     "BKNG": 1,
     "MTCH": 1,
     "RKLB": 2,
-    "INTC": 2,
     "WMT": 1,
     "ACN": 1,
     "SPGI": 1,
@@ -260,29 +260,29 @@
     "NVO": 1
   },
   "themes": [
-    "Market Notes (686 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥:...",
-    "Semiconductors/Memory (435 posts in 14-day research window): >>모건스탠리, 2027년 글로벌 AI 반도체 금융 규모 3,500억 달러 전망…전년비 135% 급증 •모건스탠기는는 2027년 글로벌 AI 반도체 금융 규모가 3,500억 달러로 전년(1,490억 달러) 대비 135% 증가할 것으로 전망했음. AI 관련 금융에서 무담보 회사채 비중은 줄어드는 반면, 반도체를...",
-    "Macro/Rates (260 posts in 14-day research window): 골드만삭스, 2027년 미국 경제 전망과 핵심 질문 1. 기업투자는 또다시 시장 예상치를 상회할 것인가? 그렇다. 2026년 기업 고정투자는 투자 세제 혜택과 AI 지출에 힘입어 GDP 구성 요소 중 가장 강력한 성장세를 기록. 2027년에도 시장 컨센서스 4.5%를 넘어 6% 이상 성장할 것으로 전망. AI가...",
-    "Geopolitics (226 posts in 14-day research window): >>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면...",
-    "AI Policy/Export Controls (208 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오...",
-    "AI Power/Grid (198 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
-    "Earnings/Corporate (123 posts in 14-day research window): >>OpenAI, 2027년 상반기 IPO 추진…매출 성장 둔화와 기업가치 고평가 논란 (FT) •12월 28일 영국 FT에 따르면, ChatGPT 개발사 OpenAI는 2027년 상반기 상장을 목표로 준비...",
-    "Healthcare/GLP-1 (69 posts in 14-day research window): 미장 히트맵 (18:28) 사이버보안 강세 에너지·정유 강세 석유·가스 탐사 및 생산 강세 광산·비철금속 강세 금광주 상승 우세 구리 관련주 강세 응용 소프트웨어 혼조 바이오테크 혼조 의료기기 혼조..."
+    "Market Notes (684 posts in 14-day research window): 🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥:...",
+    "Semiconductors/Memory (432 posts in 14-day research window): >>모건스탠리, 2027년 글로벌 AI 반도체 금융 규모 3,500억 달러 전망…전년비 135% 급증 •모건스탠기는는 2027년 글로벌 AI 반도체 금융 규모가 3,500억 달러로 전년(1,490억 달러) 대비 135% 증가할 것으로 전망했음. AI 관련 금융에서 무담보 회사채 비중은 줄어드는 반면, 반도체를...",
+    "Macro/Rates (258 posts in 14-day research window): 골드만삭스, 2027년 미국 경제 전망과 핵심 질문 1. 기업투자는 또다시 시장 예상치를 상회할 것인가? 그렇다. 2026년 기업 고정투자는 투자 세제 혜택과 AI 지출에 힘입어 GDP 구성 요소 중 가장 강력한 성장세를 기록. 2027년에도 시장 컨센서스 4.5%를 넘어 6% 이상 성장할 것으로 전망. AI가...",
+    "Geopolitics (226 posts in 14-day research window): >>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면 중동 긴장이 완전히 해소되지 않더라도 물가 상승률은 둔화할 전망임. AI 열풍 역시 전반적인 물가 상승을...",
+    "AI Policy/Export Controls (205 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오...",
+    "AI Power/Grid (193 posts in 14-day research window): >>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러...",
+    "Earnings/Corporate (122 posts in 14-day research window): >>OpenAI, 2027년 상반기 IPO 추진…매출 성장 둔화와 기업가치 고평가 논란 (FT) •12월 28일 영국 FT에 따르면, ChatGPT 개발사 OpenAI는 2027년 상반기 상장을 목표로 준비...",
+    "Equity/Analyst (66 posts in 14-day research window): 미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 메타 플랫폼스 (META) — 법원 제출 문서를 통해 메타가 AI 검색 시장에서 구글과 직접 경쟁하는 전략을 추진해 온 것으로..."
   ],
   "catalysts": [
     {
       "key": "NVDA",
-      "count": 154,
+      "count": 152,
       "text": ">>NVIDIA, 애널리스트들은 2027년 반등 전망 (대만경제일보) •국가안보 관련 논란에 휩싸인 NVIDIA 주가가 2026년 연간 27.7% 하락한 134.85달러를 기록. 2022년 이후 가장 큰 연간 하락폭으로, 시총도 최고치였던 5조 달러에서 3.2조 달러로 축소. 젠슨 황 CEO를 둘러싼 사생활 논란과..."
     },
     {
       "key": "GOOG",
-      "count": 62,
+      "count": 61,
       "text": ">>NVIDIA, 애널리스트들은 2027년 반등 전망 (대만경제일보) •국가안보 관련 논란에 휩싸인 NVIDIA 주가가 2026년 연간 27.7% 하락한 134.85달러를 기록. 2022년 이후 가장 큰 연간 하락폭으로, 시총도 최고치였던 5조 달러에서 3.2조 달러로 축소. 젠슨 황 CEO를 둘러싼 사생활 논란과..."
     },
     {
       "key": "MU",
-      "count": 43,
+      "count": 42,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 31일 (목요일) 1. 미국 증시 마감 현황 • 다우 30: 49,962.51 (-0.98%) • S&P 500: 7,331.44 (-0.84%) • 나스닥:..."
     },
     {
@@ -297,12 +297,12 @@
     },
     {
       "key": "TSLA",
-      "count": 34,
+      "count": 33,
       "text": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오..."
     },
     {
       "key": "AMZN",
-      "count": 33,
+      "count": 32,
       "text": "🇺🇸 미국 증시 마감 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 마감 현황 • 다우 30: 50,456.12 (-0.05%) • S&P 500: 7,393.42 (-0.34%) • 나스닥:..."
     },
     {
@@ -311,14 +311,14 @@
       "text": ">>(상세) JPMorgan, 향후 3년 CoWoS 수요 전망 소폭 하향…TSMC 목표주가 3,300대만달러 (대만경제일보) •JPMorgan은 NVIDIA 제품 전환기의 불확실성과 AWS 프로젝트 둔화 등을..."
     },
     {
+      "key": "AMD",
+      "count": 22,
+      "text": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일..."
+    },
+    {
       "key": "MSFT",
       "count": 21,
       "text": "🇺🇸 미국 증시 프리마켓 브리핑 2026년 12월 30일 (수요일) 1. 미국 증시 선물 현황 다우: 50,512.3 (+0.11%) S&P500: 7,410.2 (+0.23%) 나스닥100:..."
-    },
-    {
-      "key": "AMD",
-      "count": 21,
-      "text": "트럼프 발언 및 미국 정치 정리 트럼프·러시아·우크라이나 · 트럼프, 러시아와 우크라이나가 마지막 포로 1,400명을 벨라루스에서 교환할 것이라고 발언 · 트럼프, 러시아·우크라이나 새해 휴전이 12월 31일..."
     },
     {
       "key": "AVGO",
@@ -338,7 +338,7 @@
       "topics": [
         "macro"
       ],
-      "count": 260,
+      "count": 258,
       "focus": "골드만삭스, 2027년 미국 경제 전망과 핵심 질문 1. 기업투자는 또다시 시장 예상치를 상회할 것인가? 그렇다. 2026년 기업 고정투자는 투자 세제 혜택과 AI 지출에 힘입어 GDP 구성 요소 중 가장 강력한 성장세를 기록. 2027년에도 시장 컨센서스 4.5%를 넘어 6% 이상 성장할 것으로 전망. AI가..."
     },
     {
@@ -348,7 +348,7 @@
         "geo"
       ],
       "count": 226,
-      "focus": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면..."
+      "focus": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면 중동 긴장이 완전히 해소되지 않더라도 물가 상승률은 둔화할 전망임. AI 열풍 역시 전반적인 물가 상승을..."
     },
     {
       "id": "credit",
@@ -365,7 +365,7 @@
       "topics": [
         "semi"
       ],
-      "count": 435,
+      "count": 432,
       "focus": ">>모건스탠리, 2027년 글로벌 AI 반도체 금융 규모 3,500억 달러 전망…전년비 135% 급증 •모건스탠기는는 2027년 글로벌 AI 반도체 금융 규모가 3,500억 달러로 전년(1,490억 달러) 대비 135% 증가할 것으로 전망했음. AI 관련 금융에서 무담보 회사채 비중은 줄어드는 반면, 반도체를..."
     },
     {
@@ -383,7 +383,7 @@
       "topics": [
         "power"
       ],
-      "count": 198,
+      "count": 193,
       "focus": ">>자회사 IPO 무산, 손정의의 5,000억 달러 데이터센터 투자 계획 자금조달 시험대 (중국언론) •소프트뱅크그룹이 자회사 SB Energy의 IPO를 잠정 보류하면서 손정의가 추진하는 5,000억 달러..."
     },
     {
@@ -392,7 +392,7 @@
       "topics": [
         "ai-policy"
       ],
-      "count": 208,
+      "count": 205,
       "focus": "미국 기업 섹터별 소식 정리 (실적 제외) AI · 클라우드 · 소프트웨어 • 알리바바 (BABA) — 실시간 음성 대화, 음성 인식, 음성 합성 기능을 제공하는 3종의 AI 모델인 큐원 오디오..."
     },
     {
@@ -428,7 +428,7 @@
       "topics": [
         "earnings"
       ],
-      "count": 123,
+      "count": 122,
       "focus": ">>OpenAI, 2027년 상반기 IPO 추진…매출 성장 둔화와 기업가치 고평가 논란 (FT) •12월 28일 영국 FT에 따르면, ChatGPT 개발사 OpenAI는 2027년 상반기 상장을 목표로 준비..."
     },
     {
@@ -437,7 +437,7 @@
       "topics": [
         "healthcare"
       ],
-      "count": 69,
+      "count": 66,
       "focus": "미장 히트맵 (18:28) 사이버보안 강세 에너지·정유 강세 석유·가스 탐사 및 생산 강세 광산·비철금속 강세 금광주 상승 우세 구리 관련주 강세 응용 소프트웨어 혼조 바이오테크 혼조 의료기기 혼조..."
     },
     {
@@ -473,7 +473,7 @@
       "topics": [
         "market-note"
       ],
-      "count": 686,
+      "count": 684,
       "focus": "🇺🇸 미국 증시 마감 브리핑 2027년 1월 1일 (금요일) 1. 미국 증시 마감 현황 • 다우 30: 49,520.78 (-0.88%) • S&P 500: 7,265.61 (-0.90%) • 나스닥:..."
     }
   ],
@@ -869,15 +869,16 @@
       "tags": [
         "geo",
         "macro",
-        "japan"
+        "japan",
+        "credit"
       ],
+      "lead": 3,
       "score": 100,
       "hasText": true,
-      "summary": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면...",
-      "lead": 3,
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면..."
     },
     {
       "id": "HANAchina/74907",
@@ -1723,6 +1724,25 @@
   ],
   "broadItems": [
     {
+      "id": "HANAchina/74953",
+      "channel": "HANAchina",
+      "url": "https://t.me/HANAchina/74953",
+      "datetime": "2027-01-01T11:51:10.000Z",
+      "localDateKst": "2027-01-01",
+      "tags": [
+        "semi"
+      ],
+      "lead": 1,
+      "score": 79,
+      "hasText": true,
+      "tickers": [
+        "NVDA",
+        "AMD",
+        "INTC"
+      ],
+      "summary": "•SemiAnalysis: 2027년 AI 분야에서 수요가 가장 크게 폭발할 가능성이 있는 분야는 CPU이며, AMD의 차세대 EPYC 칩이 NVIDIA와 Intel 제품을 앞설 것으로 전망 •AMD의 6세대..."
+    },
+    {
       "id": "HANAchina/74952",
       "channel": "HANAchina",
       "url": "https://t.me/HANAchina/74952",
@@ -2014,6 +2034,7 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
       "media": {
@@ -2022,9 +2043,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>Anthropic 엔지니어링 책임자 사과…개인정보 처리 오류 인정, 데이터 수집 관행 재검토 •Anthropic은 Claude 공식 홈페이지를 통해 채팅, 프로젝트 및 Artifact 제목이 의도치 않게...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>Anthropic 엔지니어링 책임자 사과…개인정보 처리 오류 인정, 데이터 수집 관행 재검토 •Anthropic은 Claude 공식 홈페이지를 통해 채팅, 프로젝트 및 Artifact 제목이 의도치 않게..."
     },
     {
       "id": "HANAchina/74927",
@@ -2033,9 +2053,10 @@
       "datetime": "2027-01-01T01:51:24.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "geo",
-        "macro"
+        "macro",
+        "geo"
       ],
+      "lead": 1,
       "score": 62,
       "hasText": true,
       "media": {
@@ -2044,9 +2065,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": ">>미국 국채 연말 대규모 매도세, 10년물 금리 5.2% 근접…1999년 이후 최고 연말 수준 •미국의 구리 관세와 이란 정세가 인플레이션 우려를 키우면서 2026년 마지막 거래일 미국 국채 금리가 급등....",
-      "lead": 2,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>미국 국채 연말 대규모 매도세, 10년물 금리 5.2% 근접…1999년 이후 최고 연말 수준 •미국의 구리 관세와 이란 정세가 인플레이션 우려를 키우면서 2026년 마지막 거래일 미국 국채 금리가 급등...."
     },
     {
       "id": "HANAchina/74921",
@@ -2057,11 +2077,11 @@
       "tags": [
         "ai-policy"
       ],
+      "lead": 1,
       "score": 65,
       "hasText": true,
-      "summary": ">>ChatGPT 데스크톱 버전, 로컬 코드 무단 전송 논란…OpenAI 사과 및 긴급 수정 •보안 연구기관 Mooth는 12월 31일, 모델 학습과 로컬 분석 기능을 꺼놓은 상태에서도 ChatGPT 데스크톱...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": ">>ChatGPT 데스크톱 버전, 로컬 코드 무단 전송 논란…OpenAI 사과 및 긴급 수정 •보안 연구기관 Mooth는 12월 31일, 모델 학습과 로컬 분석 기능을 꺼놓은 상태에서도 ChatGPT 데스크톱..."
     },
     {
       "id": "insidertracking/72874",
@@ -2072,6 +2092,7 @@
       "tags": [
         "geo"
       ],
+      "lead": 1,
       "score": 50,
       "hasText": true,
       "media": {
@@ -2080,9 +2101,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "이란 당국이 알리 샴카니 전 국가안보보좌관 겸 최고국가방위위원회 사무총장의 외국 정보기관 협력 여부에 대한 비밀 조사에 착수. 조사당국은 샴카니와 측근들의 통신 기록을 조사 중. 이란 다큐멘터리 ‘전쟁의...",
-      "lead": 1,
-      "tickers": []
+      "tickers": [],
+      "summary": "이란 당국이 알리 샴카니 전 국가안보보좌관 겸 최고국가방위위원회 사무총장의 외국 정보기관 협력 여부에 대한 비밀 조사에 착수. 조사당국은 샴카니와 측근들의 통신 기록을 조사 중. 이란 다큐멘터리 ‘전쟁의..."
     },
     {
       "id": "insidertracking/72870",
@@ -2091,7 +2111,7 @@
       "datetime": "2026-12-31T23:46:15.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "market-note"
+        "macro"
       ],
       "score": 52,
       "hasText": true,
@@ -2101,8 +2121,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "차주 한국시간 (KST) 기준 경제지표 및 주요 일정 2027년 1월 4일 월요일 23:45 – 미국 제조업 구매관리자지수 (12월) 2027년 1월 6일 수요일 00:00 – 미국 노동부 JOLTS (구인,...",
-      "tickers": []
+      "tickers": [],
+      "summary": "차주 한국시간 (KST) 기준 경제지표 및 주요 일정 2027년 1월 4일 월요일 23:45 – 미국 제조업 구매관리자지수 (12월) 2027년 1월 6일 수요일 00:00 – 미국 노동부 JOLTS (구인,..."
     },
     {
       "id": "insidertracking/72867",
@@ -2112,6 +2132,7 @@
       "localDateKst": "2027-01-01",
       "tags": [
         "semi",
+        "power",
         "healthcare"
       ],
       "score": 60,
@@ -2122,8 +2143,8 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미장 히트맵 에너지·정유 강세 석유·가스 탐사 및 생산 상승 우세 광산·비철금속 강세 금광주 상승 우세 구리 관련주 강세 자동차·전기차 혼조 통신 혼조 바이오테크 혼조 헬스케어 서비스 혼조 반도체 대형주 약세...",
-      "tickers": []
+      "tickers": [],
+      "summary": "미장 히트맵 에너지·정유 강세 석유·가스 탐사 및 생산 상승 우세 광산·비철금속 강세 금광주 상승 우세 구리 관련주 강세 자동차·전기차 혼조 통신 혼조 바이오테크 혼조 헬스케어 서비스 혼조 반도체 대형주 약세..."
     },
     {
       "id": "insidertracking/72866",
@@ -2134,6 +2155,7 @@
       "tags": [
         "semi"
       ],
+      "lead": 1,
       "score": 55,
       "hasText": true,
       "media": {
@@ -2142,11 +2164,11 @@
         "videoCount": 0,
         "documents": []
       },
-      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→마이크론",
       "tickers": [
         "NVDA",
         "MU"
-      ]
+      ],
+      "summary": "미국 레딧 관심도 앤트로픽→엔비디아→마이크론"
     },
     {
       "id": "insidertracking/72862",
@@ -2316,12 +2338,13 @@
       "datetime": "2026-12-31T23:11:12.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "macro"
+        "macro",
+        "kr-market"
       ],
       "score": 60,
       "hasText": true,
-      "summary": "**당초 위협했던 50%는 아니군요 •••••••••••••••••••••••••••••••• >>트럼프, 캐나다산 자동차 관세 35%로 인상…미국 내 생산 확대 기업에는 10% 우대 관세 적용 •트럼프...",
-      "tickers": []
+      "tickers": [],
+      "summary": "**당초 위협했던 50%는 아니군요 •••••••••••••••••••••••••••••••• >>트럼프, 캐나다산 자동차 관세 35%로 인상…미국 내 생산 확대 기업에는 10% 우대 관세 적용 •트럼프..."
     },
     {
       "id": "HANAchina/74916",
@@ -2330,14 +2353,14 @@
       "datetime": "2026-12-31T23:05:15.000Z",
       "localDateKst": "2027-01-01",
       "tags": [
-        "market-note"
+        "semi"
       ],
       "score": 61,
       "hasText": true,
-      "summary": ">>미국 증시 마감 : 2026년 승자와 패자 대격변…에너지주 40% 급등하며 선두, AI 투자 열기 둔화 속 가치주 반등 (중국언론) •에너지 업종은 연간 약 40% 상승하며 S&P 500 지수 상승률의...",
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": ">>미국 증시 마감 : 2026년 승자와 패자 대격변…에너지주 40% 급등하며 선두, AI 투자 열기 둔화 속 가치주 반등 (중국언론) •에너지 업종은 연간 약 40% 상승하며 S&P 500 지수 상승률의..."
     },
     {
       "id": "HANAchina/74915",
@@ -2348,15 +2371,16 @@
       "tags": [
         "geo",
         "macro",
-        "japan"
+        "japan",
+        "credit"
       ],
+      "lead": 3,
       "score": 100,
       "hasText": true,
-      "summary": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면...",
-      "lead": 3,
       "tickers": [
         "GOOG"
-      ]
+      ],
+      "summary": ">>FT의 2027년 글로벌 10대 전망 – 주요국 중앙은행 연말 금리 인하, 호르무즈 해협 부분 재개, 엔화 강세 예상 1. 주요국 중앙은행, 연말 금리 인하 : 새로운 부정적 공급 충격이 발생하지 않는다면..."
     },
     {
       "id": "HANAchina/74913",
@@ -6394,21 +6418,6 @@
       ]
     },
     {
-      "id": "HANAchina/74675",
-      "channel": "HANAchina",
-      "url": "https://t.me/HANAchina/74675",
-      "datetime": "2026-12-27T09:30:21.000Z",
-      "localDateKst": "2026-12-27",
-      "tags": [
-        "ai-policy"
-      ],
-      "score": 65,
-      "hasText": true,
-      "summary": ">>OpenAI, AI 모델의 정답 뒤에 숨은 ‘부정행위’ 추적 위해 외부 연구진에 협력 요청 •OpenAI가 외부 연구기관과 협력해 AI 모델의 부정행위를 식별하고 추적하는 방안을 연구중. AI 해석 가능성...",
-      "lead": 1,
-      "tickers": []
-    },
-    {
       "id": "insidertracking/72492",
       "channel": "insidertracking",
       "url": "https://t.me/insidertracking/72492",
@@ -8059,20 +8068,6 @@
       },
       "summary": "다음주 일정 21일: 한국 ~20일 수출입 , 중국 인민은행 대출우대금리, 앤트로픽 나스닥100 편입, 나스닥100, S&P500, FTSE 지수 정기변경, 스페이스X 스타십 16차 발사 22일: 미국 12월...",
       "tickers": []
-    },
-    {
-      "id": "bornlupin/21674",
-      "channel": "bornlupin",
-      "url": "https://t.me/bornlupin/21674",
-      "datetime": "2026-12-18T11:51:58.000Z",
-      "localDateKst": "2026-12-18",
-      "tags": [
-        "market-note"
-      ],
-      "score": 68,
-      "hasText": true,
-      "summary": "로이터 단독) JP모건, 양자내성암호 도입 목표 2027년 7월로 설정 1. JP모건, 양자내성암호(PQC) 도입 가속화 제이미 다이먼 JP모건 CEO는 이달 초 다른 은행 CEO들과의 비공개 회의에서...",
-      "tickers": []
     }
   ],
   "current24hItems": [
@@ -9227,6 +9222,19 @@
       "posts": [
         "HANAchina/74943"
       ]
+    },
+    {
+      "kind": "event",
+      "rule": 1,
+      "key": "event|NVDA|product|AMD|2027-01-01",
+      "ticker": "NVDA",
+      "event": "product",
+      "counterparty": "AMD",
+      "topic": null,
+      "unconfirmed": false,
+      "date": "2027-01-01",
+      "at": "2027-01-01T11:51:10.000Z",
+      "post": "HANAchina/74953"
     },
     {
       "kind": "event",
@@ -11586,23 +11594,6 @@
       "post": "insidertracking/72208",
       "posts": [
         "insidertracking/72208"
-      ]
-    },
-    {
-      "kind": "event",
-      "rule": 1,
-      "key": "event|@Anthropic|product|-|2026-12-22",
-      "ticker": null,
-      "entity": "@Anthropic",
-      "event": "product",
-      "counterparty": null,
-      "topic": null,
-      "unconfirmed": false,
-      "date": "2026-12-22",
-      "at": "2026-12-21T23:14:52.000Z",
-      "post": "bornlupin/21719",
-      "posts": [
-        "bornlupin/21719"
       ]
     }
   ]
