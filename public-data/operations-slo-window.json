@@ -1,11 +1,11 @@
 {
   "schemaVersion": "operations-slo-window.v3",
   "status": "NOT_CERTIFIED",
-  "observedAt": "2026-12-31T21:51:06.867Z",
+  "observedAt": "2027-01-01T05:21:02.972Z",
   "collectionMode": "MEASURED_RUNTIME",
   "query": {
     "repository": "ysnle/aio-screener",
-    "cutoff": "2026-12-01T21:51:06.867Z",
+    "cutoff": "2026-12-02T05:21:02.972Z",
     "workflows": {
       "market": "refresh-data.yml",
       "screener": "refresh-screener.yml",
@@ -31,7 +31,7 @@
         "truncated": false,
         "excluded": {
           "nonCompleted": 0,
-          "outsideWindow": 3
+          "outsideWindow": 1
         }
       },
       "watchdog": {
@@ -42,7 +42,7 @@
         "truncated": false,
         "excluded": {
           "nonCompleted": 0,
-          "outsideWindow": 31
+          "outsideWindow": 5
         }
       },
       "alerts": {
@@ -67,7 +67,7 @@
       "observedRuns": 987,
       "scheduledArrivalRate": 0.060544,
       "manualRunsExcluded": 13,
-      "successRate": 0.802432,
+      "successRate": 0.791287,
       "observedDays": 20,
       "status": "DEGRADED"
     },
@@ -86,10 +86,10 @@
       "workflow": "data-watchdog.yml",
       "required": true,
       "expectedRuns": 720,
-      "observedRuns": 750,
-      "scheduledArrivalRate": 0.118056,
+      "observedRuns": 751,
+      "scheduledArrivalRate": 0.120833,
       "manualRunsExcluded": 0,
-      "successRate": 0.489333,
+      "successRate": 0.486019,
       "observedDays": 31,
       "status": "DEGRADED"
     }
@@ -116,9 +116,9 @@
           "cancelledRuns": 0,
           "scheduledArrivalRate": 0.099125,
           "completed": 363,
-          "succeeded": 263,
-          "failed": 100,
-          "successRate": 0.724518,
+          "succeeded": 267,
+          "failed": 96,
+          "successRate": 0.735537,
           "observedDays": 8,
           "exactSourceIdentityCoverage": 1,
           "status": "DEGRADED"
@@ -129,19 +129,19 @@
           "expectedRuns": 35,
           "expectedRunsBasis": "cadence-history",
           "measures": "workflow-execution",
-          "observedRuns": 39,
-          "scheduledRuns": 24,
+          "observedRuns": 38,
+          "scheduledRuns": 23,
           "automatedDispatchRuns": 15,
           "deliveryRate": 1,
           "manualRunsExcluded": 8,
           "nonScheduledRunsExcluded": 0,
           "nonScheduledEventBreakdown": {},
           "cancelledRuns": 1,
-          "scheduledArrivalRate": 0.685714,
-          "completed": 39,
-          "succeeded": 31,
+          "scheduledArrivalRate": 0.657143,
+          "completed": 38,
+          "succeeded": 30,
           "failed": 8,
-          "successRate": 0.794872,
+          "successRate": 0.789474,
           "observedDays": 8,
           "exactSourceIdentityCoverage": 1,
           "status": "DEGRADED"
@@ -153,8 +153,8 @@
           "expectedRunsBasis": "cadence-history",
           "measures": "workflow-execution",
           "observedRuns": 177,
-          "scheduledRuns": 25,
-          "automatedDispatchRuns": 152,
+          "scheduledRuns": 26,
+          "automatedDispatchRuns": 151,
           "deliveryRate": 1,
           "manualRunsExcluded": 0,
           "nonScheduledRunsExcluded": 67,
@@ -162,11 +162,11 @@
             "workflow_run": 67
           },
           "cancelledRuns": 1,
-          "scheduledArrivalRate": 0.14881,
+          "scheduledArrivalRate": 0.154762,
           "completed": 177,
-          "succeeded": 100,
-          "failed": 77,
-          "successRate": 0.564972,
+          "succeeded": 103,
+          "failed": 74,
+          "successRate": 0.581921,
           "observedDays": 8,
           "exactSourceIdentityCoverage": 1,
           "status": "DEGRADED"
@@ -184,10 +184,10 @@
         "everySourcePaginated": true
       },
       "artifact": {
-        "completed": 58,
-        "succeeded": 46,
-        "failed": 12,
-        "successRate": 0.793103,
+        "completed": 57,
+        "succeeded": 44,
+        "failed": 13,
+        "successRate": 0.77193,
         "observedDays": 8,
         "exactSourceIdentityCoverage": 1
       },
@@ -198,8 +198,8 @@
         "expectedRunsBasis": "cadence-history",
         "measures": "workflow-execution",
         "observedRuns": 177,
-        "scheduledRuns": 25,
-        "automatedDispatchRuns": 152,
+        "scheduledRuns": 26,
+        "automatedDispatchRuns": 151,
         "deliveryRate": 1,
         "manualRunsExcluded": 0,
         "nonScheduledRunsExcluded": 67,
@@ -207,11 +207,11 @@
           "workflow_run": 67
         },
         "cancelledRuns": 1,
-        "scheduledArrivalRate": 0.14881,
+        "scheduledArrivalRate": 0.154762,
         "completed": 177,
-        "succeeded": 100,
-        "failed": 77,
-        "successRate": 0.564972,
+        "succeeded": 103,
+        "failed": 74,
+        "successRate": 0.581921,
         "observedDays": 8,
         "exactSourceIdentityCoverage": 1,
         "status": "DEGRADED"
@@ -239,9 +239,9 @@
           "cancelledRuns": 1,
           "scheduledArrivalRate": 0.060544,
           "completed": 987,
-          "succeeded": 792,
-          "failed": 195,
-          "successRate": 0.802432,
+          "succeeded": 781,
+          "failed": 206,
+          "successRate": 0.791287,
           "observedDays": 20,
           "exactSourceIdentityCoverage": 1,
           "status": "DEGRADED"
@@ -275,9 +275,9 @@
           "expectedRuns": 720,
           "expectedRunsBasis": "cadence-history",
           "measures": "workflow-execution",
-          "observedRuns": 750,
-          "scheduledRuns": 85,
-          "automatedDispatchRuns": 665,
+          "observedRuns": 751,
+          "scheduledRuns": 87,
+          "automatedDispatchRuns": 664,
           "deliveryRate": 1,
           "manualRunsExcluded": 0,
           "nonScheduledRunsExcluded": 211,
@@ -285,11 +285,11 @@
             "workflow_run": 211
           },
           "cancelledRuns": 2,
-          "scheduledArrivalRate": 0.118056,
-          "completed": 750,
-          "succeeded": 367,
-          "failed": 383,
-          "successRate": 0.489333,
+          "scheduledArrivalRate": 0.120833,
+          "completed": 751,
+          "succeeded": 365,
+          "failed": 386,
+          "successRate": 0.486019,
           "observedDays": 31,
           "exactSourceIdentityCoverage": 1,
           "status": "DEGRADED"
@@ -308,10 +308,10 @@
       },
       "artifact": {
         "completed": 180,
-        "succeeded": 151,
-        "failed": 29,
-        "successRate": 0.838889,
-        "observedDays": 30,
+        "succeeded": 150,
+        "failed": 30,
+        "successRate": 0.833333,
+        "observedDays": 31,
         "exactSourceIdentityCoverage": 1
       },
       "watchdog": {
@@ -320,9 +320,9 @@
         "expectedRuns": 720,
         "expectedRunsBasis": "cadence-history",
         "measures": "workflow-execution",
-        "observedRuns": 750,
-        "scheduledRuns": 85,
-        "automatedDispatchRuns": 665,
+        "observedRuns": 751,
+        "scheduledRuns": 87,
+        "automatedDispatchRuns": 664,
         "deliveryRate": 1,
         "manualRunsExcluded": 0,
         "nonScheduledRunsExcluded": 211,
@@ -330,11 +330,11 @@
           "workflow_run": 211
         },
         "cancelledRuns": 2,
-        "scheduledArrivalRate": 0.118056,
-        "completed": 750,
-        "succeeded": 367,
-        "failed": 383,
-        "successRate": 0.489333,
+        "scheduledArrivalRate": 0.120833,
+        "completed": 751,
+        "succeeded": 365,
+        "failed": 386,
+        "successRate": 0.486019,
         "observedDays": 31,
         "exactSourceIdentityCoverage": 1,
         "status": "DEGRADED"
@@ -345,10 +345,10 @@
   "metrics": {
     "artifact": {
       "completed": 180,
-      "succeeded": 151,
-      "failed": 29,
-      "successRate": 0.838889,
-      "observedDays": 30,
+      "succeeded": 150,
+      "failed": 30,
+      "successRate": 0.833333,
+      "observedDays": 31,
       "exactSourceIdentityCoverage": 1
     },
     "watchdog": {
@@ -357,9 +357,9 @@
       "expectedRuns": 720,
       "expectedRunsBasis": "cadence-history",
       "measures": "workflow-execution",
-      "observedRuns": 750,
-      "scheduledRuns": 85,
-      "automatedDispatchRuns": 665,
+      "observedRuns": 751,
+      "scheduledRuns": 87,
+      "automatedDispatchRuns": 664,
       "deliveryRate": 1,
       "manualRunsExcluded": 0,
       "nonScheduledRunsExcluded": 211,
@@ -367,26 +367,26 @@
         "workflow_run": 211
       },
       "cancelledRuns": 2,
-      "scheduledArrivalRate": 0.118056,
-      "completed": 750,
-      "succeeded": 367,
-      "failed": 383,
-      "successRate": 0.489333,
+      "scheduledArrivalRate": 0.120833,
+      "completed": 751,
+      "succeeded": 365,
+      "failed": 386,
+      "successRate": 0.486019,
       "observedDays": 31,
       "exactSourceIdentityCoverage": 1,
       "status": "DEGRADED"
     }
   },
   "failureRecovery": {
-    "failureCount": 383,
-    "recoveryCount": 24,
+    "failureCount": 386,
+    "recoveryCount": 23,
     "consecutiveFailuresMax": 137,
     "dedupedAlerts": {
-      "issueCount": 48,
-      "workflowCount": 1,
+      "issueCount": 52,
+      "workflowCount": 2,
       "duplicateMarkerCount": 0,
-      "openCount": 1,
-      "closedCount": 47,
+      "openCount": 3,
+      "closedCount": 49,
       "deduped": true,
       "pagesFetched": 1,
       "paginationComplete": true,
