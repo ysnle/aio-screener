@@ -1,6 +1,7 @@
 import type { V1ScreenerExtendedFile } from './breadth-builder';
 import type { StockDossier } from '@aio/contracts';
 import { isRecord } from './fs-utils';
+import { sectorFromSic } from './sector-mapping';
 
 // A throttled history request must not hide independently filed statements.
 export function lookupIssuers(reference: V1ScreenerExtendedFile | null, core: ReadonlyMap<string, unknown>) {
@@ -8,7 +9,8 @@ export function lookupIssuers(reference: V1ScreenerExtendedFile | null, core: Re
   return (reference?.identity ?? []).flatMap(item => {
     const sym = item.sym;
     if (!sym || !item.name || core.has(sym) || halted.has(sym) || reference?.shortHistories?.[sym]) return [];
-    return [{ sym, name: item.name, ...(item.sector ? { sector: item.sector } : {}) }];
+    const sector = item.sector || sectorFromSic(item.sic);
+    return [{ sym, name: item.name, ...(sector ? { sector } : {}) }];
   });
 }
 

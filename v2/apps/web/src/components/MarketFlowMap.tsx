@@ -9,13 +9,15 @@ interface MarketFlowMapProps {
 }
 
 function formatFlowHeadline(raw: string): string {
-  // Normalize pre-fix snapshot headlines that spliced 20D cross-asset prose directly after 1D closes.
-  const legacy = raw.match(/^(.+?)\s*—\s*(?:한국장은\s+(.+?)로 반응 중이며,\s*)?(.+?)입니다\.?$/);
+  // Normalize pre-fix snapshot headlines (duplicate '국면' or spliced 20D cross-asset prose).
+  const dedup = raw.replace(/\s*국면'\s*국면입니다\.?$/, "' 국면입니다.");
+  const legacy = dedup.match(/^(.+?)\s*—\s*(?:한국장은\s+(.+?)로 반응 중이며,\s*)?(.+?)입니다\.?$/);
   if (legacy) {
     const [, usPart, krPart, crossPart] = legacy;
-    return `${usPart!.trim()}${krPart ? ` · 한국장 ${krPart.trim()}` : ''} · 20일 거시 흐름은 '${crossPart!.trim()}' 국면입니다.`;
+    const crossClean = crossPart!.replace(/\s*국면$/, '').trim();
+    return `${usPart!.trim()}${krPart ? ` · 한국장 ${krPart.trim()}` : ''} · 20일 거시 흐름은 '${crossClean}' 국면입니다.`;
   }
-  return raw;
+  return dedup;
 }
 
 export function MarketFlowMap({ flowMap, onAskAi }: MarketFlowMapProps) {

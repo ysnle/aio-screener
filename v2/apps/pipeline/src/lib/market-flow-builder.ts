@@ -311,9 +311,11 @@ export function buildMarketFlowMap(params: {
   const usHeadline =
     sox?.change1dPct != null && sox.change1dPct <= -2.5
       ? `반도체(${fmtPctSigned(sox.change1dPct)}) 급락이 기술주 조정 주도, 지수는 50일선 아래 공방`
-      : spx?.change1dPct != null && spx.change1dPct >= 0.5
-        ? `S&P 500(${fmtPctSigned(spx.change1dPct)}) 강세 마감, 반등 지속성 점검 구간`
-        : `S&P 500(${fmtPctSigned(spx?.change1dPct)}) · 나스닥 100(${fmtPctSigned(ndx?.change1dPct)}) 혼조·숨고르기 마감`;
+      : spx?.change1dPct != null && spx.change1dPct <= -0.5 && (ndx?.change1dPct == null || ndx.change1dPct <= -0.5)
+        ? `S&P 500(${fmtPctSigned(spx.change1dPct)}) · 나스닥 100(${fmtPctSigned(ndx?.change1dPct)}) 동반 약세 마감`
+        : spx?.change1dPct != null && spx.change1dPct >= 0.5
+          ? `S&P 500(${fmtPctSigned(spx.change1dPct)}) 강세 마감, 반등 지속성 점검 구간`
+          : `S&P 500(${fmtPctSigned(spx?.change1dPct)}) · 나스닥 100(${fmtPctSigned(ndx?.change1dPct)}) 혼조·숨고르기 마감`;
   const usBullets: string[] = [
     `SPX ${fmtPctSigned(spx?.change1dPct)} · NDX ${fmtPctSigned(ndx?.change1dPct)} · SOX ${fmtPctSigned(sox?.change1dPct)} · RUT ${fmtPctSigned(rut?.change1dPct)}`,
     `S&P 500 50일선 대비 ${trendAxis?.value != null ? fmtPctSigned(trendAxis.value, 1) : '—'} · 50일선 상회 종목 ${breadthAxis?.value != null ? `${breadthAxis.value.toFixed(1)}%` : '—'} (${breadthAxis?.label ?? '—'})`,
@@ -467,7 +469,10 @@ export function buildMarketFlowMap(params: {
     krIsNewer && liveKospi
       ? ` · 한국장 ${liveKospi.asOf.slice(5)} ${liveKospi.statusLabel} 코스피 ${fmtPctSigned(liveKospi.changePct)}`
       : '';
-  const crossClean = crossAsset.headline.replace(/입니다\.?$/, '').trim();
+  const crossClean = crossAsset.headline
+    .replace(/입니다\.?$/, '')
+    .replace(/\s*국면$/, '')
+    .trim();
   const headline = `${usHeadline}${krClause} · 20일 거시 흐름은 '${crossClean}' 국면입니다.`;
 
   return {

@@ -12,6 +12,7 @@ import {
 } from '@aio/contracts';
 import {
   FACTOR_RANKS_MODEL_VERSION,
+  THRESHOLDS,
   gradeClose,
   computeFactorRanks,
   type FactorInputRow,
@@ -23,7 +24,8 @@ import type {
   ClassicScreenerDbRow,
   ClassicThemeEntry,
 } from './registry-types';
-import type { V1ConsensusEstimatesFile } from './dossiers-builder';
+import type { KrIssuers, V1ConsensusEstimatesFile } from './dossiers-builder';
+import { mapKrIndustryToSector } from './sector-mapping';
 import {
   clampOrNull,
   finiteOrNull,
@@ -43,6 +45,7 @@ export interface V1ScreenerFile {
     readonly when: string;
     readonly defaults: Readonly<Record<string, unknown>>;
   }[];
+  readonly krIssuers?: KrIssuers;
   readonly data?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 }
 
@@ -244,11 +247,126 @@ export function fiscalMargins(raw: string | undefined, asOf: string, summary?: R
   if (!fy || fy.periodEnd > asOf || Date.parse(asOf) - Date.parse(fy.periodEnd) > 550 * 86400000 ||
       !fy.revenue || fy.revenue <= 0) return empty;
   const { revenue, operatingCashFlow, capex, operatingIncome } = fy;
+  const operating = operatingIncome == null ? null : operatingIncome / revenue * 100;
   const fcf = operatingCashFlow === null || capex === null ? null : (operatingCashFlow - capex) / revenue * 100;
   return {
-    operating: operatingIncome == null ? null : roundTo(operatingIncome / revenue * 100, 1),
+    operating: operating !== null && operating >= -200 && operating <= 100 ? roundTo(operating, 1) : null,
     fcf: fcf !== null && fcf >= -200 && fcf <= 100 ? roundTo(fcf, 1) : null,
   };
+}
+
+export interface KrDartDerivedFundamentals {
+  readonly opMargin: number | null;
+  readonly netMargin: number | null;
+  readonly roe: number | null;
+  readonly periodEnd: IsoDay | null;
+  readonly peLoss: boolean;
+  readonly pbDeficit: boolean;
+}
+
+/**
+ * Derive point-in-time annual profitability & capital-efficiency ratios from
+ * official DART statements attached to `screenerFile.krIssuers.companies`.
+ * Applies the same 550-day staleness guard and micro-denominator bounds as US SEC.
+ */
+export function krDartFundamentals(
+  krIssuer: NonNullable<KrIssuers['companies']>[string] | undefined,
+  rowAsOf: IsoDay,
+): KrDartDerivedFundamentals {
+  const empty: KrDartDerivedFundamentals = {
+    opMargin: null,
+    netMargin: null,
+    roe: null,
+    periodEnd: null,
+    peLoss: false,
+    pbDeficit: false,
+  };
+  const st = krIssuer?.statement;
+  if (!st) return empty;
+  const periodEnd = asIsoDay(st.periodEnd);
+  if (!periodEnd || periodEnd > rowAsOf || Date.parse(rowAsOf) - Date.parse(periodEnd) > 550 * 86400000) {
+    return empty;
+  }
+  const revenue = finiteOrNull(st.revenue);
+  const operatingIncome = finiteOrNull(st.operatingIncome);
+  const netIncome = finiteOrNull(st.netIncome);
+  const equity = finiteOrNull(st.equity);
+  const rawOpMargin = revenue !== null && revenue > 0 && operatingIncome !== null ? (operatingIncome / revenue) * 100 : null;
+  const rawNetMargin = revenue !== null && revenue > 0 && netIncome !== null ? (netIncome / revenue) * 100 : null;
+  const rawRoe = equity !== null && equity > 0 && netIncome !== null ? (netIncome / equity) * 100 : null;
+  return {
+    opMargin: rawOpMargin !== null && rawOpMargin >= -200 && rawOpMargin <= 100 ? roundTo(rawOpMargin, 1) : null,
+    netMargin: rawNetMargin !== null && rawNetMargin >= -200 && rawNetMargin <= 100 ? roundTo(rawNetMargin, 1) : null,
+    roe: rawRoe !== null && rawRoe >= -300 && rawRoe <= 300 ? roundTo(rawRoe, 1) : null,
+    periodEnd,
+    peLoss: netIncome !== null && netIncome < 0,
+    pbDeficit: equity !== null && equity <= 0,
+  };
+}
+
+function boundedOrNull(value: number | null, min: number, max: number, minInclusive = true): number | null {
+  if (value === null || !Number.isFinite(value)) return null;
+  const aboveMin = minInclusive ? value >= min : value > min;
+  return aboveMin && value <= max ? value : null;
+}
+
+function detectUnadjustedSplitCorruption(
+  expanded: Record<string, unknown>,
+  volatility: number | null,
+  ret1d: number | null,
+): { readonly emaDiscontinuity: boolean; readonly corruptVol: boolean; readonly corruptSingleDay: boolean } {
+  const ema8 = positiveOrNull(expanded.ema8);
+  const ema60 = positiveOrNull(expanded.ema60);
+  const emaDiscontinuity =
+    ema8 !== null && ema60 !== null && Math.max(ema60 / ema8, ema8 / ema60) >= 20;
+  const corruptVol = volatility !== null && volatility > 400;
+  const corruptSingleDay = ret1d !== null && Math.abs(ret1d) > 250;
+  return { emaDiscontinuity, corruptVol, corruptSingleDay };
+}
+
+function buildReferenceCautionFlags(params: {
+  readonly peOneOff?: boolean;
+  readonly peLoss?: boolean;
+  readonly pbDeficit?: boolean;
+  readonly pe: number | null;
+  readonly pb: number | null;
+  readonly roe: number | null;
+  readonly netMargin: number | null;
+  readonly rsi: number | null;
+  readonly vs50: number | null;
+  readonly adrPct: number | null;
+  readonly ret1w: number | null;
+  readonly adjustedCloseStatus?: 'complete' | 'partial' | 'raw';
+}): string[] {
+  const flags: string[] = [];
+  const T = THRESHOLDS.technical;
+  if (params.peOneOff) flags.push('pe_one_off');
+  if (params.peLoss || (params.pe !== null && params.pe <= 0) || (params.netMargin !== null && params.netMargin < 0)) {
+    flags.push('pe_loss');
+  }
+  if (params.pbDeficit || (params.pb !== null && params.pb <= 0)) flags.push('pb_deficit');
+  if (params.rsi !== null && params.rsi >= T.rsi.overbought) flags.push('rsi_overbought');
+  if (params.rsi !== null && params.rsi <= T.rsi.oversold) flags.push('rsi_oversold');
+  if (params.vs50 !== null && params.adrPct !== null && params.adrPct > 0 && params.vs50 / params.adrPct >= T.extension.extended) {
+    flags.push('extended_from_50d');
+  }
+  if (params.ret1w !== null && params.adrPct !== null && params.adrPct > 0 && params.ret1w < -T.recentDropAdr * params.adrPct) {
+    flags.push('recent_drop');
+  }
+  if (
+    params.pe === null &&
+    params.pb === null &&
+    params.roe === null &&
+    !params.peLoss &&
+    !params.pbDeficit &&
+    params.netMargin === null
+  ) {
+    flags.push('missing_fundamentals');
+  }
+  if (params.adjustedCloseStatus !== undefined && params.adjustedCloseStatus !== 'complete') {
+    flags.push('unadjusted_price_basis');
+  }
+  return flags;
 }
 
 function latestConsensusFwdEpsBySymbol(
@@ -309,16 +427,21 @@ export function buildScreenerSnapshots(params: {
     if (!market) continue;
     const code = market === 'KR' ? symbol.replace(/\.(KS|KQ)$/i, '') : symbol;
     const krEntry = market === 'KR' ? registries.krStockDb[code] : undefined;
+    const krRawIssuer = market === 'KR' ? screenerFile.krIssuers?.companies?.[symbol] : undefined;
+    const krIssuer = krRawIssuer?.symbol === symbol ? krRawIssuer : undefined;
     const usEntry = market === 'US' ? usDbMap.get(symbol) : undefined;
     const name =
       (market === 'KR' ? krEntry?.name : undefined) ??
+      (market === 'KR' ? nonEmptyStringOrNull(krIssuer?.name) : null) ??
       registries.koreanNames[symbol] ??
       usEntry?.name ??
       nonEmptyStringOrNull(expanded.name) ??
       symbol;
     const sector =
       nonEmptyStringOrNull(expanded.sector) ??
-      (market === 'KR' ? nonEmptyStringOrNull(krEntry?.sector) : nonEmptyStringOrNull(usEntry?.sector));
+      (market === 'KR'
+        ? (nonEmptyStringOrNull(krEntry?.sector) ?? mapKrIndustryToSector(krIssuer?.industry))
+        : nonEmptyStringOrNull(usEntry?.sector));
     const themes =
       market === 'KR'
         ? (krThemesByCode.get(code) ?? [])
@@ -348,18 +471,34 @@ export function buildScreenerSnapshots(params: {
       positiveOrNull(expanded.p) ??
       (market === 'US' && rowAsOf === usSession ? (params.historyCloseFallback?.get(symbol) ?? null) : null) ??
       derivedSessionClose;
-    const ret1d = finiteOrNull(expanded.ret1d);
+    const rawRet1d = finiteOrNull(expanded.ret1d);
     const ret1w = finiteOrNull(expanded.ret5d);
     const ret1m = finiteOrNull(expanded.ret1m);
-    const ret3m = finiteOrNull(expanded.ret3m);
-    const ret6m = finiteOrNull(expanded.ret6m);
-    const ret12m = finiteOrNull(expanded.ret12m);
-    const vs50 = finiteOrNull(expanded.pctSma50);
-    const vs200 = finiteOrNull(expanded.pctSma200);
-    const pctFrom52wHigh = finiteOrNull(expanded.pctFrom52wHigh);
-    const pctFrom52wLow = finiteOrNull(expanded.pctFrom52wLow);
-    const pctFromCloseHigh52w = finiteOrNull(expanded.pctFromCloseHigh52w);
+    const rawRet3m = finiteOrNull(expanded.ret3m);
+    const rawRet6m = finiteOrNull(expanded.ret6m);
+    const rawRet12m = finiteOrNull(expanded.ret12m);
+    const rawVs50 = finiteOrNull(expanded.pctSma50);
+    const rawVs200 = finiteOrNull(expanded.pctSma200);
+    const rawPctFrom52wHigh = finiteOrNull(expanded.pctFrom52wHigh);
+    const rawPctFrom52wLow = finiteOrNull(expanded.pctFrom52wLow);
+    const rawPctFromCloseHigh52w = finiteOrNull(expanded.pctFromCloseHigh52w);
+    const rawVolatility = nonNegativeOrNull(expanded.vol);
+    const splitCheck = params.referenceOnly
+      ? detectUnadjustedSplitCorruption(expanded, rawVolatility, rawRet1d)
+      : { emaDiscontinuity: false, corruptVol: false, corruptSingleDay: false };
+    const splitCorrupted = splitCheck.emaDiscontinuity || splitCheck.corruptVol || splitCheck.corruptSingleDay;
+
+    const ret1d = splitCheck.corruptSingleDay ? null : rawRet1d;
+    const ret3m = splitCheck.emaDiscontinuity ? null : rawRet3m;
+    const ret6m = splitCheck.emaDiscontinuity ? null : rawRet6m;
+    const ret12m = splitCheck.emaDiscontinuity ? null : rawRet12m;
+    const vs50 = splitCheck.emaDiscontinuity ? null : rawVs50;
+    const vs200 = splitCheck.emaDiscontinuity ? null : rawVs200;
+    const pctFrom52wHigh = splitCheck.emaDiscontinuity ? null : rawPctFrom52wHigh;
+    const pctFrom52wLow = splitCheck.emaDiscontinuity ? null : rawPctFrom52wLow;
+    const pctFromCloseHigh52w = splitCheck.emaDiscontinuity ? null : rawPctFromCloseHigh52w;
     const high52w = (() => {
+      if (splitCheck.emaDiscontinuity) return null;
       const direct = positiveOrNull(expanded.high52w);
       if (direct !== null) return roundTo(direct, market === 'KR' ? 0 : 2);
       if (price !== null && pctFrom52wHigh !== null && pctFrom52wHigh > -99.5) {
@@ -369,6 +508,7 @@ export function buildScreenerSnapshots(params: {
       return null;
     })();
     const low52w = (() => {
+      if (splitCheck.emaDiscontinuity) return null;
       const direct = positiveOrNull(expanded.low52w);
       if (direct !== null) return roundTo(direct, market === 'KR' ? 0 : 2);
       if (price !== null && pctFrom52wLow !== null && pctFrom52wLow > -99.5) {
@@ -380,6 +520,7 @@ export function buildScreenerSnapshots(params: {
     const rawHeavyDown = finiteOrNull(expanded.heavyDownDays25);
     const heavyDownDays25 = rawHeavyDown !== null && rawHeavyDown >= 0 ? Math.trunc(rawHeavyDown) : null;
     const range52 = (() => {
+      if (splitCheck.emaDiscontinuity) return null;
       if (price !== null && high52w !== null && low52w !== null && high52w > low52w) {
         return clampOrNull(roundTo(((price - low52w) / (high52w - low52w)) * 100, 1), 0, 100);
       }
@@ -396,37 +537,75 @@ export function buildScreenerSnapshots(params: {
 
     const rsi = clampOrNull(expanded.rsi, 0, 100);
     const adrPct = nonNegativeOrNull(expanded.adrPct);
-    const volatility = nonNegativeOrNull(expanded.vol);
+    const volatility = splitCorrupted ? null : rawVolatility;
     const rvol20 = nonNegativeOrNull(expanded.rvol20);
     const heldShares = expanded.valuationHeldReason === 'share-class-or-unit-mismatch';
     const mcap = heldShares ? null : computeMarketCap(expanded);
-    const pe = heldShares ? null : finiteOrNull(expanded.pe);
+    const rawPe = heldShares ? null : finiteOrNull(expanded.pe);
+    const pe = boundedOrNull(rawPe, 0, 1000, false);
     const directFpe = finiteOrNull(expanded.fpe) ?? finiteOrNull(expanded.fwdPe) ?? finiteOrNull(expanded.forwardPe);
     const fwdEps = fwdEpsBySymbol.get(symbol) ?? null;
     const derivedFpe =
       directFpe === null && price !== null && fwdEps !== null && fwdEps > 0
         ? roundTo(price / fwdEps, 2)
         : null;
-    const fpe = directFpe ?? (derivedFpe !== null && derivedFpe > 0 && derivedFpe <= 500 ? derivedFpe : null);
-    const pb = heldShares ? null : finiteOrNull(expanded.pb);
-    const roe = finiteOrNull(expanded.roe);
-    const margin = finiteOrNull(expanded.margin);
+    const fpe = boundedOrNull(directFpe, 0, 1000, false) ?? (derivedFpe !== null && derivedFpe > 0 && derivedFpe <= 500 ? derivedFpe : null);
+    const rawPb = heldShares ? null : finiteOrNull(expanded.pb);
+    const pb = boundedOrNull(rawPb, 0, 500, false);
+    const krDart = market === 'KR' ? krDartFundamentals(krIssuer, rowAsOf) : null;
+    const rawRoe = finiteOrNull(expanded.roe);
+    const roe = boundedOrNull(rawRoe, -500, 500) ?? krDart?.roe ?? null;
+    const rawMargin = finiteOrNull(expanded.margin);
+    const margin = boundedOrNull(rawMargin, -500, 100) ?? krDart?.netMargin ?? null;
     const fiscal = fiscalMargins(market === 'US' ? params.secFiscalHistoryData?.[symbol] : undefined,
       rowAsOf, params.secQuality?.[symbol], params.secQuarters?.[symbol]);
-    const opMargin = finiteOrNull(expanded.opMargin) ?? fiscal.operating;
-    const revGrowth = finiteOrNull(expanded.revGrowth);
-    const fcfMargin = finiteOrNull(expanded.fcfMargin) ?? fiscal.fcf;
+    const rawOpMargin = finiteOrNull(expanded.opMargin);
+    const opMargin = boundedOrNull(rawOpMargin, -200, 100) ?? fiscal.operating ?? krDart?.opMargin ?? null;
+    const revGrowth = boundedOrNull(finiteOrNull(expanded.revGrowth), -100, 1000);
+    const fcfMargin = boundedOrNull(finiteOrNull(expanded.fcfMargin), -200, 100) ?? fiscal.fcf;
     const vcpScore = clampOrNull(expanded.vcpScore, 0, 100);
     const vcpStage = nonEmptyStringOrNull(expanded.vcpStage);
     const rawBreakout = finiteOrNull(expanded.breakoutAgo);
     // In v1, breakoutAgo === 10 (BREAKOUT_SCAN_SESSIONS) is a sentinel for "no breakout in last 10 sessions".
     const breakoutAgo = rawBreakout !== null && rawBreakout >= 0 && rawBreakout < 10 ? Math.trunc(rawBreakout) : null;
-    const fundamentalPeriodEnd = asIsoDay(expanded.fundamentalPeriodEnd);
-    const adjustedCloseStatus = deriveAdjustedStatus(expanded.adjustedCloseStatus);
+    const fundamentalPeriodEnd =
+      asIsoDay(expanded.fundamentalPeriodEnd) ??
+      asIsoDay(expanded.marginThrough) ??
+      asIsoDay(expanded.peEarningsThrough) ??
+      asIsoDay(expanded.pbEquityThrough) ??
+      asIsoDay(expanded.revGrowthThrough) ??
+      krDart?.periodEnd ??
+      null;
+    const adjustedCloseStatus = splitCorrupted ? 'raw' : deriveAdjustedStatus(expanded.adjustedCloseStatus);
 
     const peOneOff = expanded.peOneOff === true || undefined;
-    const peLoss = expanded.peLoss === true || (margin !== null && margin < 0) || undefined;
-    const pbDeficit = expanded.pbDeficit === true || (pb !== null && pb < 0) || undefined;
+    const peLoss =
+      expanded.peLoss === true ||
+      (rawPe !== null && rawPe <= 0) ||
+      (rawMargin !== null && rawMargin < 0) ||
+      krDart?.peLoss === true ||
+      undefined;
+    const pbDeficit =
+      expanded.pbDeficit === true ||
+      (rawPb !== null && rawPb <= 0) ||
+      krDart?.pbDeficit === true ||
+      undefined;
+    const initialCautionFlags = params.referenceOnly
+      ? buildReferenceCautionFlags({
+          peOneOff,
+          peLoss,
+          pbDeficit,
+          pe,
+          pb,
+          roe,
+          netMargin: margin,
+          rsi,
+          vs50,
+          adrPct,
+          ret1w,
+          adjustedCloseStatus,
+        })
+      : [];
 
     const rawRets = Array.isArray(expanded.rets)
       ? expanded.rets.filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
@@ -482,7 +661,7 @@ export function buildScreenerSnapshots(params: {
       breakoutAgo,
       factorScores: emptyFactors,
       rankPercentile: null,
-      cautionFlags: [],
+      cautionFlags: initialCautionFlags,
       asOf: rowAsOf,
       ...(recentRets ? { rets: recentRets } : {}),
       ...(adjustedCloseStatus ? { adjustedCloseStatus } : {}),

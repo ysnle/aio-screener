@@ -239,9 +239,16 @@ export function ScreenerEvidenceInspector({
             </button>
           </div>
 
-          {/* 2×3 Core Metric Summary Grid */}
+          {/* 2×4 Core Metric Summary Grid */}
           <section className="border-t border-[var(--border-subtle)] pt-3">
-            <h3 className="mb-2 m-0 text-[13px] font-bold text-[var(--text-primary)]">핵심 지표 요약</h3>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h3 className="m-0 text-[13px] font-bold text-[var(--text-primary)]">핵심 지표 요약</h3>
+              {stock.fundamentalPeriodEnd ? (
+                <span className="tabular text-[10.5px] text-[var(--text-muted)]">
+                  재무 {stock.fundamentalPeriodEnd} 기준
+                </span>
+              ) : null}
+            </div>
             <div className="grid grid-cols-2 gap-2">
               {[
                 {
@@ -263,6 +270,14 @@ export function ScreenerEvidenceInspector({
                 {
                   label: '영업이익률',
                   node: formatPct(stock.opMargin, 1),
+                },
+                {
+                  label: '순이익률',
+                  node: formatPct(stock.netMargin, 1),
+                },
+                {
+                  label: 'ROE',
+                  node: formatPct(stock.roe, 1),
                 },
                 {
                   label: '매출성장률',

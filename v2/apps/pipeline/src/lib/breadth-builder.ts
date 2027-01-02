@@ -19,6 +19,7 @@ export interface V1ScreenerExtendedFile extends V1ScreenerFile {
     readonly sym?: string;
     readonly name?: string;
     readonly sector?: string | null;
+    readonly sic?: string | null;
     readonly membership?: readonly string[];
   }[];
   readonly coreMembership?: Readonly<Record<string, readonly string[] | { readonly membership?: readonly string[] }>>;
